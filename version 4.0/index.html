@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Impact Simulator – Wochenansicht &amp; Rezept-Vergleich</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+  <!-- 顶部导航栏：左侧叶子品牌 + 右侧日历、语言下拉、用户档案 -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </span>
+      <span>Food Impact Simulator</span>
+    </div>
+
+    <div class="nav-actions">
+      <button id="calendarBtn" class="icon-btn" type="button" title="Kalenderwoche" aria-label="Kalenderwoche">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+      </button>
+
+      <div class="lang-dropdown-container" id="langDropdown">
+        <button id="languageBtn" class="lang-btn" type="button" title="Sprache wechseln / Switch Language" aria-haspopup="true" aria-expanded="false">
+          <span id="langFlag" class="flag-icon"></span>
+          <span id="langText">DE</span>
+          <svg class="chevron-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="lang-menu" id="languagePopup">
+          <div class="lang-menu-grid">
+            <div class="lang-option" data-lang="de" role="button" tabindex="0">
+              <span class="flag-icon" id="flagOptDe"></span>
+              <span>Deutsch (DE)</span>
+            </div>
+            <div class="lang-option" data-lang="en" role="button" tabindex="0">
+              <span class="flag-icon" id="flagOptEn"></span>
+              <span>English (EN)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="profileBtn" class="icon-btn profile-trigger" type="button" title="Benutzerprofil" aria-label="Benutzerprofil">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="9" r="3"/>
+          <path d="M6.5 19c.4-3.4 2.3-5 5.5-5s5.1 1.6 5.5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="calendarPopup" class="popover hidden">
+      <label for="weekInput" class="block text-xs font-bold text-slate-700 mb-1">Kalenderwoche</label>
+      <input id="weekInput" type="week" value="2026-W49" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-900" />
+      <p class="text-xs text-slate-500 mt-1.5">Wählen Sie eine Woche für die Planung.</p>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+    <!-- 顶部标题栏与面包屑导航 -->
+    <header class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-clean">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+            <span id="headerWeekBadge">MHH Patienten-Speiseplan (KW 49 · 30.11.–06.12.2026)</span>
+            <span>•</span>
+            <span>Wochenansicht &amp; Rezept-Vergleich</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            Food Impact Simulator @ Hospital
+          </h1>
+          <p class="text-sm text-slate-500">
+            Wochenvergleich aller Tagesgerichte mit DGE-Soll/Ist-Analyse, Portionssummen und individuellem „Raw Material wechseln“.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0 no-print">
+          <span
+            id="basisStatusPill"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+          >
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="basisStatusText">Basis aktiv</span>
+          </span>
+          <button
+            id="resetAllBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer"
+          >
+            Alle zurücksetzen
+          </button>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- 周视图汇总、日历切换与右上角 Portionen 输入框 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5 print-clean">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Wochenübersicht (Unverändert vs. Geändert)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Kosten und CO₂ werden mit der Portionenanzahl multipliziert; Energie, Kohlenhydrate, Fett und Protein gelten pro Portion.
+          </p>
+        </div>
+
+        <!-- 右对齐 Portionen 输入框 -->
+        <div class="flex items-center justify-end gap-2 shrink-0 lg:ml-auto">
+          <label for="weeklyPortionsInput" class="text-xs font-bold text-slate-700 whitespace-nowrap">
+            Portionen (Anzahl):
+          </label>
+          <input
+            id="weeklyPortionsInput"
+            type="number"
+            min="1"
+            max="50000"
+            step="1"
+            value="100"
+            class="w-24 text-right rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-bold text-slate-900 tabular-nums focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
+          />
+        </div>
+      </div>
+
+      <!-- 日历周切换栏 -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-slate-50/90 border border-slate-200/80 px-4 py-3 no-print">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+          <svg class="w-4 h-4 text-teal-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Woche &amp; Kalender auswählen:</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-start sm:justify-end gap-3">
+          <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-xl p-1">
+            <button
+              id="prevWeekBtn"
+              type="button"
+              title="Vorherige Woche"
+              class="px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+            >
+              &lsaquo;
+            </button>
+            <select
+              id="weekSelector"
+              aria-label="Kalenderwoche auswählen"
+              class="bg-transparent text-xs font-bold text-slate-800 px-1.5 py-1 focus:outline-none cursor-pointer"
+            >
+              <option value="2026-11-30" selected>KW 49 · 30.11.–06.12.2026</option>
+              <option value="2026-12-07">KW 50 · 07.12.–13.12.2026</option>
+              <option value="2026-12-14">KW 51 · 14.12.–20.12.2026</option>
+              <option value="2026-12-21">KW 52 · 21.12.–27.12.2026</option>
+            </select>
+            <button
+              id="nextWeekBtn"
+              type="button"
+              title="Nächste Woche"
+              class="px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+            >
+              &rsaquo;
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5">
+            <label for="calendarDateInput" class="text-xs font-semibold text-slate-600 whitespace-nowrap">
+              Kalender:
+            </label>
+            <input
+              id="calendarDateInput"
+              type="date"
+              value="2026-12-04"
+              class="bg-transparent text-xs font-bold text-slate-900 focus:outline-none cursor-pointer"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 张周度对比汇总卡片 -->
+      <div id="weeklySummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums"></div>
+    </section>
+
+    <!-- DGE 理论标准 vs. 实际达到柱状分析区 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-clean" aria-label="DGE Soll-Ist Analyse Balken">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">DGE vs. Analyse (Soll-Standard vs. Ist-Erreichung der Woche)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Vergleich des unmodifizierten Wochenplans und des geänderten Wochenplans gegen den theoretischen DGE-Tagesstandard (100 % = Richtwert).
+          </p>
+        </div>
+        
+      </div>
+
+      <div id="dgeAnalysisPanels" class="grid grid-cols-1 lg:grid-cols-2 gap-5 tabular-nums"></div>
+    </section>
+
+    <!-- 点击“Vergleich”后展开的单日 Raw Material 自定义与替换对比面板 -->
+    <section
+      id="dishCustomizerSection"
+      class="hidden bg-white rounded-2xl border-2 border-teal-600 shadow-md p-5 sm:p-6 space-y-6 print-clean"
+      aria-label="Raw Material wechseln und Rezeptvergleich"
+    ></section>
+
+    <!-- 周视图主表格 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-clean" aria-label="Wochenplan Vergleichstabelle">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Wochenplan-Tabelle (Montag–Sonntag)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Klicken Sie bei einem Tag auf „Vergleich“, um Raw Material zu wechseln, die Übersicht zu prüfen und das Rezept zu ersetzen.
+          </p>
+        </div>
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-auto">
+          7 Tagesmenüs
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse tabular-nums">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
+              <th class="py-3.5 px-4 sm:px-5">Tag &amp; Gericht</th>
+              <th class="py-3.5 px-4 text-right">Preis</th>
+              <th class="py-3.5 px-4 text-right">Energie · Kohlenhydrate · Fett · Protein</th>
+              <th class="py-3.5 px-4 text-right">CO₂</th>
+              <th class="py-3.5 px-4 sm:px-5 text-center no-print">Auswahl</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- 表格底部 PDF Export 栏 -->
+      <div class="px-5 py-4 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+        <div id="pdfExportHint" class="text-xs text-slate-600">
+          Exportiert die aktuelle Wochenansicht, DGE-Analyse und geänderten Rezepte als druckfertiges PDF.
+        </div>
+        <button
+          id="exportPdfBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 shadow-xs transition cursor-pointer shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>PDF Export</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 弹窗与提示框 -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Details</h2>
+        <button class="icon-btn" type="button" id="modalClose" aria-label="Schließen">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
