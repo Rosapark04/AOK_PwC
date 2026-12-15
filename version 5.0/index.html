@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Impact Simulator – MHH Wochenplanung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </span>
+      <span>Food Impact Simulator</span>
+    </div>
+
+    <div class="nav-actions">
+      <button id="calendarBtn" class="icon-btn" type="button" title="Kalenderwoche">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+      </button>
+
+      <div class="lang-dropdown-container" id="langDropdown">
+        <button id="languageBtn" class="lang-btn" type="button">
+          <span id="langFlag" class="flag-icon"></span>
+          <span id="langText">DE</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="lang-menu" id="languagePopup">
+          <div class="lang-option" data-lang="de">
+            <span class="flag-icon" id="flagOptDe"></span>
+            <span>Deutsch (DE)</span>
+          </div>
+          <div class="lang-option" data-lang="en">
+            <span class="flag-icon" id="flagOptEn"></span>
+            <span>English (EN)</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="profileBtn" class="icon-btn profile-trigger" type="button" title="Benutzerprofil">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="9" r="3"/>
+          <path d="M6.5 19c.4-3.4 2.3-5 5.5-5s5.1 1.6 5.5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="calendarPopup" class="popover hidden">
+      <label for="weekInput" style="font-weight:700;font-size:12px;display:block;margin-bottom:6px;" data-i18n="weekLabel">Kalenderwoche</label>
+      <input id="weekInput" type="week" value="2026-W50" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;width:100%;">
+    </div>
+  </header>
+
+  <!-- Main Weekly Overview Page -->
+  <main class="shell">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">MHH · MEDIZINISCHE HOCHSCHULE HANNOVER</div>
+        <h1 data-i18n="pageTitle">Wochenansicht – Speiseplan &amp; Nachhaltigkeit</h1>
+      </div>
+    </div>
+
+    <!-- 1. 一周数据分析（仅保留 Preis 与 CO2） -->
+    <section class="panel" style="margin-bottom: 20px;">
+      <div class="panel-head">
+        <h2 data-i18n="overviewHeading">Wochenanalyse (Montag – Sonntag)</h2>
+      </div>
+      <div class="week-summary-grid" id="weekSummaryGrid"></div>
+    </section>
+
+    <!-- 2. Wochenansicht 每日菜谱明细 -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="wochenansichtHeading">Wochenansicht (KW 50)</h2>
+        <div class="portion-box">
+          <label for="portionsInput" data-i18n="portionsLabel">Portionen:</label>
+          <input type="number" id="portionsInput" min="1" max="50000" value="100">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="week-table">
+          <thead>
+            <tr>
+              <th data-i18n="colDay">Tag</th>
+              <th data-i18n="colMenu">MHH Menü</th>
+              <th data-i18n="colPrice">Preis</th>
+              <th data-i18n="colNutrition">Kalorien</th>
+              <th data-i18n="colCo2">CO₂</th>
+              <th style="text-align:right;" data-i18n="colAction">Auswahl</th>
+            </tr>
+          </thead>
+          <tbody id="weekTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="footer-actions">
+        <button type="button" class="btn-outline" id="pdfExportBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9V2h12v7"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span data-i18n="pdfExport">PDF Export</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-out Modal: Quelle Auswahl & Kennzahl Table -->
+  <div id="vergleichModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="modalDayLabel">Montag</span>
+          <h3 id="modalTitle">Vergleich</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="quelle-grid" id="quelleSelectorGrid"></div>
+
+        <table class="kennzahl-table">
+          <thead id="kennzahlTableHead"></thead>
+          <tbody id="kennzahlTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="cancelModalBtn" data-i18n="cancelBtn">Abbrechen</button>
+        <button type="button" class="btn-primary" id="applyRecipeBtn" data-i18n="applyBtn">Rezept ersetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 data-i18n="profileTitle">Benutzerprofil (MHH Beratung)</h3>
+        <button type="button" class="modal-close" id="closeProfileBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;color:var(--muted);">Standort: Medizinische Hochschule Hannover (MHH)</p>
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Abteilung</label>
+        <input type="text" value="Zentralküche &amp; Ernährungsberatung" readonly style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;margin-bottom:12px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">DGE-Referenzbasis</label>
+        <input type="text" value="DGE-Mittagessen (812 kcal · KH 50 % / Protein 15 % / Gemüse 20 % / Obst 15 %)" readonly style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" id="okProfileBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dish Detail & Assembled Sticker Plate Modal (!) -->
+  <div id="dishDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" id="detailModalDay">Montag</span>
+          <h3 id="detailModalTitle">MHH Menü &amp; DGE-Portionsgewichte</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeDetailModalBtn" aria-label="Schließen">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" id="okDetailModalBtn">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
